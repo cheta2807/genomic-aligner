@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+venv/
+.venv/
+env/
+
+# Cython / build output
+*.c
+*.so
+*.pyd
+build/
+dist/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Large genomic data (never commit these, use scripts to download)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+*.fa
+*.fasta
+*.fna
+*.fastq
+*.fq
+*.gz
+*.bam
+*.sam
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Secrets
+.env

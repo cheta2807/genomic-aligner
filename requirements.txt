@@ -1,0 +1,7 @@
+numpy>=1.26
+numba>=0.59
+cython>=3.0
+biopython>=1.83
+rich>=13.7
+textual>=0.58
+pytest>=8.0
