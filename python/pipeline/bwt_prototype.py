@@ -1,3 +1,5 @@
+# Notes: Plain-Python BWT prototype for review.
+# Sentinel '$' must not appear inside the input text.
 import unittest
 
 
@@ -68,3 +70,7 @@ class TestBWTPrototype(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+    def test_roundtrip_dna_sequence(self):
+        seq = "ACGTACGT"
+        encoded = bwt_encode(seq)
+        self.assertEqual(bwt_decode(encoded), seq)
