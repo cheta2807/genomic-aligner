@@ -51,3 +51,25 @@ def test_hand_checked_example():
     aln = smith_waterman("TGTTACGG", "GGTTGACTA")
     assert aln.score == 8
     assert aln.aligned_a == "GTT-AC" and aln.aligned_b == "GTTGAC"
+
+def test_simulated_read_back_to_phix():
+    # A big genome like phiX, we hide a read inside it
+    # Now that read should be found back at the same place
+    phix_like = "A" * 100 + "GATTACAGATTACA" + "C" * 100
+    read = "GATTACAGATTACA"
+    aln = smith_waterman(read, phix_like)
+    assert aln.score == 28
+    assert aln.aligned_a == read
+
+def test_read_with_one_mutation_still_finds_position():
+    # Even if 1 letter in the read is wrong, it should still find its place
+    phix_like = "A" * 50 + "GATTACA" + "C" * 50
+    read_with_error = "GATTACT"
+    aln = smith_waterman(read_with_error, phix_like)
+    assert aln.score == 12
+    assert aln.aligned_a == "GATTAC"
+
+def test_long_read_with_gap():
+    aln = smith_waterman("ACGTACGTACGT", "ACGTACGTACGT")
+    assert aln.score == 24
+    assert aln.aligned_a == "ACGTACGTACGT"
