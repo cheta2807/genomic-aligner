@@ -1,0 +1,9 @@
+Creating 600 MB test file at data/raw/big_test.fasta ...
+File size           : 608 MB
+Records read        : 8,858
+Time (with tracing) : 13.0s
+Peak Python memory  : 57 MB  (9% of the file size, chunk size 16 MB)
+Peak RSS            : 650 MB  (also counts memory-mapped file pages;
+                      the OS can drop those pages at any time, so RSS is not a real allocation)
+Python memory is set by the chunk size, not the file size. Run a larger
+--size-mb and the peak Python memory stays about the same.
