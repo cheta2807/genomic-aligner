@@ -21,15 +21,16 @@ from numba import cuda, int32
 from baseline import GAP, MATCH, MISMATCH
 
 MAX_LEN = 256            # maximum sequence length handled per pair
+ROW_SIZE = MAX_LEN + 1   # module-level literal required by cuda.local.array
 
 
 @cuda.jit
-def sw_kernel(A, alen, B, blen, out, match, mismatch, gap):
+def sw_kernel(A, alen, B, blen, out, count, match, mismatch, gap):
     k = cuda.grid(1)
-    if k >= out.size:
+    if k >= count:
         return
-    prev = cuda.local.array(MAX_LEN + 1, int32)
-    cur = cuda.local.array(MAX_LEN + 1, int32)
+    prev = cuda.local.array(ROW_SIZE, int32)
+    cur = cuda.local.array(ROW_SIZE, int32)
     m = alen[k]
     n = blen[k]
     for j in range(n + 1):
@@ -93,6 +94,8 @@ class GpuAligner:
 
     def _run_batch(self, a_seqs: Sequence[str], b_seqs: Sequence[str]) -> List[int]:
         n = len(a_seqs)
+        if n == 0:
+            return []
         _encode(a_seqs, self.h_A, self.h_alen)
         _encode(b_seqs, self.h_B, self.h_blen)
         st = self.stream
@@ -103,7 +106,7 @@ class GpuAligner:
         blocks = (n + self.tpb - 1) // self.tpb
         match, mismatch, gap = self.scoring
         sw_kernel[blocks, self.tpb, st](self.d_A, self.d_alen, self.d_B, self.d_blen,
-                                        self.d_out, match, mismatch, gap)
+                                        self.d_out, n, match, mismatch, gap)
         self.d_out.copy_to_host(self.h_out, stream=st)
         st.synchronize()
         return [int(x) for x in self.h_out[:n]]
