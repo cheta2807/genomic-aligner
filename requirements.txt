@@ -5,3 +5,4 @@ biopython>=1.83
 rich>=13.7
 textual>=0.58
 pytest>=8.0
+psutil>=5.9
